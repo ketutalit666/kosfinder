@@ -1,17 +1,30 @@
-# kosfinder
+# KosFinder
 
-A new Flutter project.
+Aplikasi mobile pencari dan pengelola kos menggunakan Flutter dan Supabase (Worksheet 11b).
 
-## Getting Started
+## Fitur Utama (v0.1.0)
+- **Pencari Kos (tanpa login)**: melihat daftar kos, membuka detail kos, mencari nama/area (*case-insensitive*), memfilter harga maksimal & fasilitas, serta melihat status ketersediaan kamar.
+- **Pemilik Kos (login)**: mendaftar, login, logout, menambah kos baru, mengubah dan menghapus kos milik sendiri, serta memperbarui jumlah kamar tersedia.
+- **Keamanan**: otorisasi ditegakkan di backend melalui Row Level Security (RLS) Supabase.
 
-This project is a starting point for a Flutter application.
+## Batasan Versi 1
+Belum mencakup pembayaran online, chat, ulasan/rating, rekomendasi AI, verifikasi KTP, upload foto, dan peta interaktif.
 
-A few resources to get you started if this is your first Flutter project:
+## Cara Menjalankan
+Siapkan proyek Supabase yang sudah menjalankan migrasi `supabase/migrations/001_init.sql`, lalu jalankan dengan menyuntikkan URL dan anon key via `--dart-define` (ganti nilai contoh di bawah dengan nilai asli proyek Supabase Anda):
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter run -d chrome \
+  --dart-define=SUPABASE_URL=https://contoh-proyek.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=contoh_anon_key_anda
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Atau di Android / emulator:
+
+```bash
+flutter run \
+  --dart-define=SUPABASE_URL=https://contoh-proyek.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=contoh_anon_key_anda
+```
+
+> **Catatan keamanan**: Jangan pernah menyimpan URL asli atau key ke dalam kode atau repository Git.
