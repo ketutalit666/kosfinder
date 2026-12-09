@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/kos.dart';
+import '../providers/auth_provider.dart';
 import '../providers/kos_list_provider.dart';
 import '../utils/price_formatter.dart';
 import 'about_screen.dart';
 import 'kos_detail_screen.dart';
+import 'owner_auth_screen.dart';
 
 /// Layar utama pencari kos dengan pencarian nama/area serta filter harga & fasilitas.
 class KosListScreen extends StatefulWidget {
@@ -45,11 +47,26 @@ class _KosListScreenState extends State<KosListScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<KosListProvider>();
+    final auth = context.watch<AuthProvider>();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('KosFinder'),
         actions: [
+          IconButton(
+            key: const Key('owner_account_button'),
+            tooltip: auth.isLoggedIn ? 'Akun Pemilik' : 'Login Pemilik',
+            icon: Icon(
+              auth.isLoggedIn ? Icons.account_circle : Icons.login,
+            ),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const OwnerAuthScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Muat ulang',
             icon: const Icon(Icons.refresh),

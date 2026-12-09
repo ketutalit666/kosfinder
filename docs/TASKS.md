@@ -20,7 +20,7 @@ Status: `[ ]` Belum dikerjakan · `[x]` Selesai & disetujui SE
 | ID | Tujuan | Story & AC | File yang Boleh Diubah | Cara Menguji | Status |
 |---|---|---|---|---|---|
 | T07 | Buat `AuthRepository` dan `AuthProvider` (register, login, logout, pantau sesi) | US03-AC1, US03-AC2, US03-AC3 | `lib/repositories/auth_repository.dart`, `lib/providers/auth_provider.dart`, `test/auth_provider_test.dart` | `flutter test` alur register, login, logout, dan pesan error saat gagal | `[x]` |
-| T08 | Buat `OwnerAuthScreen` dan akses dari `KosListScreen` | US03-AC1, US03-AC2, US03-AC3 | `lib/screens/owner_auth_screen.dart`, `lib/screens/kos_list_screen.dart`, `lib/main.dart`, `test/owner_auth_screen_test.dart` | Register, login, logout di app; pencari tanpa login tetap bisa melihat daftar kos | `[ ]` |
+| T08 | Buat `OwnerAuthScreen` dan akses dari `KosListScreen` | US03-AC1, US03-AC2, US03-AC3 | `lib/screens/owner_auth_screen.dart`, `lib/screens/kos_list_screen.dart`, `lib/main.dart`, `test/owner_auth_screen_test.dart` | Register, login, logout di app; pencari tanpa login tetap bisa melihat daftar kos | `[x]` |
 
 ## Slice 4 — Tambah, Ubah, Hapus Kos Milik Sendiri (Wajib)
 | ID | Tujuan | Story & AC | File yang Boleh Diubah | Cara Menguji | Status |
