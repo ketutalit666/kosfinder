@@ -1,30 +1,71 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:kosfinder/main.dart';
+import 'package:kosfinder/models/kos.dart';
+import 'package:kosfinder/providers/kos_list_provider.dart';
+import 'package:kosfinder/repositories/kos_repository.dart';
+
+class _StubKosRepository implements KosRepository {
+  _StubKosRepository({this.items = const [], this.shouldThrow = false});
+
+  final List<Kos> items;
+  final bool shouldThrow;
+
+  @override
+  Future<List<Kos>> fetchAll() async {
+    if (shouldThrow) throw Exception('Offline');
+    return items;
+  }
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('menampilkan daftar kos dan halaman About NIM-Nama', (
+    tester,
+  ) async {
+    final provider = KosListProvider(
+      repository: _StubKosRepository(
+        items: const [
+          Kos(
+            id: '1',
+            ownerId: 'o1',
+            name: 'Kos Harmoni',
+            area: 'Singaraja',
+            kosType: 'Campur',
+            price: 900000,
+            availableRooms: 4,
+            facilities: ['WiFi'],
+            description: 'Dekat kampus',
+            contactPhone: '0811111111',
+          ),
+        ],
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(KosFinderApp(kosListProvider: provider));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Kos Harmoni'), findsOneWidget);
+    expect(find.text('Rp900.000 / bulan'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('2415051050 - I Ketut Alit Junaedi Wardana'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('menampilkan tombol Coba Lagi saat gagal koneksi (US01-AC4)', (
+    tester,
+  ) async {
+    final provider = KosListProvider(
+      repository: _StubKosRepository(shouldThrow: true),
+    );
+
+    await tester.pumpWidget(KosFinderApp(kosListProvider: provider));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Coba Lagi'), findsOneWidget);
   });
 }
