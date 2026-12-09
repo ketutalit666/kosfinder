@@ -14,7 +14,7 @@ Status: `[ ]` Belum dikerjakan · `[x]` Selesai & disetujui SE
 | ID | Tujuan | Story & AC | File yang Boleh Diubah | Cara Menguji | Status |
 |---|---|---|---|---|---|
 | T05 | Buat model `KosFilter` dan logika pencarian/filter/reset di `KosListProvider` | US02-AC1, US02-AC2, US02-AC3 | `lib/models/kos_filter.dart`, `lib/providers/kos_list_provider.dart`, `test/kos_filter_test.dart` | `flutter test` cari `"singaraja"` vs `"Singaraja"`, filter maks `2000000`, filter fasilitas, hasil kosong | `[x]` |
-| T06 | Tambah search bar, filter harga maks & chip fasilitas, dan tombol reset di `KosListScreen` | US02-AC1, US02-AC2, US02-AC3 | `lib/screens/kos_list_screen.dart`, `test/kos_list_filter_widget_test.dart` | Coba di app: `"singaraja"` & `"Singaraja"` sama, maks `Rp2.000.000` menyaring kos `Rp2.500.000`, hasil kosong tampil pesan | `[ ]` |
+| T06 | Tambah search bar, filter harga maks & chip fasilitas, dan tombol reset di `KosListScreen` | US02-AC1, US02-AC2, US02-AC3 | `lib/screens/kos_list_screen.dart`, `test/kos_list_filter_widget_test.dart` | Coba di app: `"singaraja"` & `"Singaraja"` sama, maks `Rp2.000.000` menyaring kos `Rp2.500.000`, hasil kosong tampil pesan | `[x]` |
 
 ## Slice 3 — Login Pemilik (Wajib)
 | ID | Tujuan | Story & AC | File yang Boleh Diubah | Cara Menguji | Status |

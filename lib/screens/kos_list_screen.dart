@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/kos.dart';
@@ -7,7 +8,7 @@ import '../utils/price_formatter.dart';
 import 'about_screen.dart';
 import 'kos_detail_screen.dart';
 
-/// Layar utama pencari kos yang menampilkan daftar kos dari Supabase.
+/// Layar utama pencari kos dengan pencarian nama/area serta filter harga & fasilitas.
 class KosListScreen extends StatefulWidget {
   const KosListScreen({super.key});
 
@@ -16,6 +17,9 @@ class KosListScreen extends StatefulWidget {
 }
 
 class _KosListScreenState extends State<KosListScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _maxPriceController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -23,6 +27,19 @@ class _KosListScreenState extends State<KosListScreen> {
       if (!mounted) return;
       context.read<KosListProvider>().loadKos();
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _maxPriceController.dispose();
+    super.dispose();
+  }
+
+  void _resetAllFilters(KosListProvider provider) {
+    _searchController.clear();
+    _maxPriceController.clear();
+    provider.resetFilters();
   }
 
   @override
@@ -63,11 +80,11 @@ class _KosListScreenState extends State<KosListScreen> {
       );
     }
 
-    if (provider.isLoading && provider.items.isEmpty) {
+    if (provider.isLoading && provider.allItems.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (provider.errorMessage != null && provider.items.isEmpty) {
+    if (provider.errorMessage != null && provider.allItems.isEmpty) {
       return _StatusMessage(
         icon: Icons.wifi_off_outlined,
         title: 'Tidak dapat memuat data',
@@ -77,7 +94,7 @@ class _KosListScreenState extends State<KosListScreen> {
       );
     }
 
-    if (provider.items.isEmpty) {
+    if (provider.allItems.isEmpty) {
       return _StatusMessage(
         icon: Icons.home_work_outlined,
         title: 'Belum ada data kos',
@@ -87,13 +104,130 @@ class _KosListScreenState extends State<KosListScreen> {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () => provider.loadKos(),
-      child: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: provider.items.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, index) => _KosCard(kos: provider.items[index]),
+    return Column(
+      children: [
+        _FilterPanel(
+          searchController: _searchController,
+          maxPriceController: _maxPriceController,
+          provider: provider,
+          onReset: () => _resetAllFilters(provider),
+        ),
+        Expanded(
+          child: provider.items.isEmpty
+              ? _StatusMessage(
+                  icon: Icons.search_off_outlined,
+                  title: 'Tidak ada kos yang sesuai',
+                  description:
+                      'Ubah kata kunci atau reset filter untuk melihat semua kos.',
+                  actionLabel: 'Reset Filter',
+                  onAction: () => _resetAllFilters(provider),
+                )
+              : RefreshIndicator(
+                  onRefresh: () => provider.loadKos(),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: provider.items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) =>
+                        _KosCard(kos: provider.items[index]),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FilterPanel extends StatelessWidget {
+  const _FilterPanel({
+    required this.searchController,
+    required this.maxPriceController,
+    required this.provider,
+    required this.onReset,
+  });
+
+  final TextEditingController searchController;
+  final TextEditingController maxPriceController;
+  final KosListProvider provider;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    key: const Key('search_kos_field'),
+                    controller: searchController,
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.search),
+                      hintText: 'Cari nama atau area',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: provider.updateQuery,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    key: const Key('max_price_field'),
+                    controller: maxPriceController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: const InputDecoration(
+                      prefixText: 'Rp ',
+                      hintText: 'Maks harga',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) {
+                      provider.updateMaxPrice(int.tryParse(value.trim()));
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: kStandardFacilities.map((facility) {
+                        final selected =
+                            provider.filter.selectedFacilities.contains(facility);
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: FilterChip(
+                            label: Text(facility),
+                            selected: selected,
+                            onSelected: (_) => provider.toggleFacility(facility),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+                if (provider.filter.isActive)
+                  TextButton(
+                    onPressed: onReset,
+                    child: const Text('Reset'),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
