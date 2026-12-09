@@ -25,7 +25,7 @@ Status: `[ ]` Belum dikerjakan · `[x]` Selesai & disetujui SE
 ## Slice 4 — Tambah, Ubah, Hapus Kos Milik Sendiri (Wajib)
 | ID | Tujuan | Story & AC | File yang Boleh Diubah | Cara Menguji | Status |
 |---|---|---|---|---|---|
-| T09 | Tambah `createKos`, `updateKos`, `deleteKos` di `KosRepository` serta validasi input di `KosListProvider` | US04-AC1, US04-AC2, US04-AC3, US04-AC4 | `lib/repositories/kos_repository.dart`, `lib/providers/kos_list_provider.dart`, `test/kos_crud_test.dart` | `flutter test` validasi field kosong / harga `<= 0` & pemanggilan CRUD | `[ ]` |
+| T09 | Tambah `createKos`, `updateKos`, `deleteKos` di `KosRepository` serta validasi input di `KosListProvider` | US04-AC1, US04-AC2, US04-AC3, US04-AC4 | `lib/repositories/kos_repository.dart`, `lib/providers/kos_list_provider.dart`, `test/kos_crud_test.dart` | `flutter test` validasi field kosong / harga `<= 0` & pemanggilan CRUD | `[x]` |
 | T10 | Buat `KosFormScreen`, tombol tambah/ubah/hapus (dengan konfirmasi & cek `ownerId`) di `OwnerAuthScreen` & `KosDetailScreen` | US04-AC1, US04-AC2, US04-AC3, US04-AC4 | `lib/screens/kos_form_screen.dart`, `lib/screens/owner_auth_screen.dart`, `lib/screens/kos_detail_screen.dart`, `test/kos_ownership_widget_test.dart` | Uji 2 akun: Pemilik A tambah/ubah/hapus kos miliknya; Pemilik B tidak bisa ubah/hapus kos A | `[ ]` |
 
 ## Slice 5 — Ketersediaan Kamar (Bonus)
