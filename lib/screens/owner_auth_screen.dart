@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import '../providers/kos_list_provider.dart';
+import '../utils/price_formatter.dart';
+import 'kos_detail_screen.dart';
+import 'kos_form_screen.dart';
 
-/// Layar login, registrasi, dan akun pemilik kos.
+/// Layar login, registrasi, dan dashboard ringkas pemilik kos.
 class OwnerAuthScreen extends StatefulWidget {
   const OwnerAuthScreen({super.key});
 
@@ -46,22 +50,30 @@ class _OwnerAuthScreenState extends State<OwnerAuthScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final kosProvider = context.watch<KosListProvider>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Akun Pemilik Kos')),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: auth.isLoggedIn
-            ? _buildLoggedInView(context, auth)
+            ? _buildLoggedInView(context, auth, kosProvider)
             : _buildAuthForm(context, auth),
       ),
     );
   }
 
-  Widget _buildLoggedInView(BuildContext context, AuthProvider auth) {
+  Widget _buildLoggedInView(
+    BuildContext context,
+    AuthProvider auth,
+    KosListProvider kosProvider,
+  ) {
     final user = auth.currentUser!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final myListings = kosProvider.allItems
+        .where((kos) => kos.ownerId == user.id)
+        .toList();
+
+    return ListView(
       children: [
         Card(
           child: ListTile(
@@ -70,13 +82,55 @@ class _OwnerAuthScreenState extends State<OwnerAuthScreen> {
             subtitle: Text(user.email),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          key: const Key('add_kos_button'),
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const KosFormScreen(),
+              ),
+            );
+          },
+          icon: const Icon(Icons.add),
+          label: const Text('Tambah Kos Baru'),
+        ),
+        const SizedBox(height: 10),
         OutlinedButton.icon(
           key: const Key('logout_button'),
           onPressed: auth.isLoading ? null : () => auth.signOut(),
           icon: const Icon(Icons.logout),
           label: const Text('Logout'),
         ),
+        const Divider(height: 28),
+        Text(
+          'Kos Milik Saya (${myListings.length})',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (myListings.isEmpty)
+          const Text('Anda belum menambahkan kos.')
+        else
+          ...myListings.map(
+            (kos) => Card(
+              child: ListTile(
+                title: Text(kos.name),
+                subtitle: Text(
+                  '${kos.area} · ${formatRupiah(kos.price)} · ${kos.availabilityLabel}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => KosDetailScreen(kos: kos),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
       ],
     );
   }

@@ -1,35 +1,115 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/kos.dart';
+import '../providers/auth_provider.dart';
+import '../providers/kos_list_provider.dart';
 import '../utils/price_formatter.dart';
+import 'kos_form_screen.dart';
 
-/// Layar detail satu kos untuk melihat deskripsi, fasilitas, kontak, dan kamar.
+/// Layar detail satu kos, termasuk aksi Ubah dan Hapus khusus pemilik kos.
 class KosDetailScreen extends StatelessWidget {
   const KosDetailScreen({super.key, required this.kos});
 
   final Kos kos;
 
+  Future<void> _confirmAndDelete(
+    BuildContext context,
+    Kos currentKos,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Kos?'),
+        content: Text('Yakin ingin menghapus "${currentKos.name}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            key: const Key('confirm_delete_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    final provider = context.read<KosListProvider>();
+    final success = await provider.removeKos(currentKos.id);
+    if (!context.mounted) return;
+
+    if (success) {
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Kos berhasil dihapus.')),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.mutationError ?? 'Gagal menghapus kos.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final auth = context.watch<AuthProvider>();
+    final kosProvider = context.watch<KosListProvider>();
+    final currentKos = kosProvider.allItems.cast<Kos?>().firstWhere(
+          (item) => item?.id == kos.id,
+          orElse: () => kos,
+        )!;
+    final isOwner = auth.isLoggedIn && auth.currentUser?.id == currentKos.ownerId;
+
     return Scaffold(
-      appBar: AppBar(title: Text(kos.name)),
+      appBar: AppBar(
+        title: Text(currentKos.name),
+        actions: [
+          if (isOwner) ...[
+            IconButton(
+              key: const Key('edit_kos_button'),
+              tooltip: 'Ubah kos',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => KosFormScreen(existingKos: currentKos),
+                  ),
+                );
+              },
+            ),
+            IconButton(
+              key: const Key('delete_kos_button'),
+              tooltip: 'Hapus kos',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: kosProvider.isSubmitting
+                  ? null
+                  : () => _confirmAndDelete(context, currentKos),
+            ),
+          ],
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Row(
             children: [
-              Chip(label: Text(kos.kosType)),
+              Chip(label: Text(currentKos.kosType)),
               const SizedBox(width: 8),
               Chip(
-                backgroundColor: kos.isFull
+                backgroundColor: currentKos.isFull
                     ? Colors.red.shade50
                     : Colors.green.shade50,
                 label: Text(
-                  kos.availabilityLabel,
+                  currentKos.availabilityLabel,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: kos.isFull
+                    color: currentKos.isFull
                         ? Colors.red.shade700
                         : Colors.green.shade700,
                   ),
@@ -39,7 +119,7 @@ class KosDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            '${formatRupiah(kos.price)} / bulan',
+            '${formatRupiah(currentKos.price)} / bulan',
             style: theme.textTheme.headlineSmall?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.bold,
@@ -50,7 +130,9 @@ class KosDetailScreen extends StatelessWidget {
             children: [
               const Icon(Icons.location_on_outlined, size: 18),
               const SizedBox(width: 6),
-              Expanded(child: Text(kos.area, style: theme.textTheme.bodyLarge)),
+              Expanded(
+                child: Text(currentKos.area, style: theme.textTheme.bodyLarge),
+              ),
             ],
           ),
           const Divider(height: 28),
@@ -62,9 +144,9 @@ class KosDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            kos.description.trim().isEmpty
+            currentKos.description.trim().isEmpty
                 ? 'Belum ada deskripsi tambahan.'
-                : kos.description,
+                : currentKos.description,
           ),
           const SizedBox(height: 20),
           Text(
@@ -74,13 +156,13 @@ class KosDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          if (kos.facilities.isEmpty)
+          if (currentKos.facilities.isEmpty)
             const Text('Belum ada informasi fasilitas.')
           else
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: kos.facilities
+              children: currentKos.facilities
                   .map((facility) => Chip(label: Text(facility)))
                   .toList(),
             ),
@@ -95,7 +177,7 @@ class KosDetailScreen extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.phone_outlined),
-              title: Text(kos.contactPhone),
+              title: Text(currentKos.contactPhone),
               subtitle: const Text('Hubungi pemilik secara langsung'),
             ),
           ),
