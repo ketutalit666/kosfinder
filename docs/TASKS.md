@@ -31,4 +31,4 @@ Status: `[ ]` Belum dikerjakan · `[x]` Selesai & disetujui SE
 ## Slice 5 — Ketersediaan Kamar (Bonus)
 | ID | Tujuan | Story & AC | File yang Boleh Diubah | Cara Menguji | Status |
 |---|---|---|---|---|---|
-| T11 | Tampilkan & perbarui jumlah kamar tersedia (`0` = `"Penuh"`) di form, daftar, dan detail kos | US05-AC1, US05-AC2 | `lib/screens/kos_form_screen.dart`, `lib/screens/kos_list_screen.dart`, `lib/screens/kos_detail_screen.dart`, `test/kos_availability_test.dart` | Pemilik ubah kamar ke `0` lalu `> 0`; daftar & detail pencari menampilkan `"Penuh"` / jumlah kamar | `[ ]` |
+| T11 | Tampilkan & perbarui jumlah kamar tersedia (`0` = `"Penuh"`) di form, daftar, dan detail kos | US05-AC1, US05-AC2 | `lib/screens/kos_form_screen.dart`, `lib/screens/kos_list_screen.dart`, `lib/screens/kos_detail_screen.dart`, `test/kos_availability_test.dart` | Pemilik ubah kamar ke `0` lalu `> 0`; daftar & detail pencari menampilkan `"Penuh"` / jumlah kamar | `[x]` |
