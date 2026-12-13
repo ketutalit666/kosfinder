@@ -70,3 +70,8 @@ on public.kos_listings
 for delete
 to authenticated
 using (auth.uid() = owner_id);
+
+-- 5. Hak akses level tabel untuk role anon dan authenticated (RLS tetap membatasi baris)
+grant usage on schema public to anon, authenticated;
+grant select on table public.kos_listings to anon, authenticated;
+grant insert, update, delete on table public.kos_listings to authenticated;
